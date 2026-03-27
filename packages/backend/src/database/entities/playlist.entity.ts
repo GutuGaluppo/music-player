@@ -23,7 +23,7 @@ export class Playlist {
   @Column({ default: false })
   isPublic!: boolean;
 
-  @Column('simple-array', { default: () => "'[]'" })
+  @Column('simple-array', { default: () => '\'[]\'' })
   spotifyTrackIds!: string[];
 
   @CreateDateColumn()
