@@ -22,6 +22,13 @@ export class SpotifyController {
   }
 
   // ─── Tracks ────────────────────────────────────────────────────────────────
+  // GET /spotify/tracks/batch?ids=id1,id2,...  (must be declared before :id)
+  @Get('tracks/batch')
+  async getTracks(@Query('ids') ids: string) {
+    const idList = ids ? ids.split(',').filter(Boolean) : [];
+    return this.spotifyService.getTracks(idList);
+  }
+
   // GET /spotify/tracks/:id
   @Get('tracks/:id')
   async getTrack(@Param('id') id: string) {

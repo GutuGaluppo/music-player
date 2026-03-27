@@ -105,6 +105,20 @@ export class SpotifyService {
 
   // ─── Tracks ──────────────────────────────────────────────────────────────────
 
+  async getTracks(ids: string[]): Promise<unknown> {
+    const limited = ids.slice(0, 50);
+    const cacheKey = `spotify:tracks:batch:${limited.join(',')}`;
+    const cached = await this.cacheService.get(cacheKey);
+    if (cached) return cached;
+
+    const result = await this.request('/tracks', {
+      ids: limited.join(','),
+      market: 'US',
+    });
+    await this.cacheService.set(cacheKey, result, TTL.TRACK);
+    return result;
+  }
+
   async getTrack(id: string): Promise<unknown> {
     const cacheKey = `spotify:track:${id}`;
     const cached = await this.cacheService.get(cacheKey);

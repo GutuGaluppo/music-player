@@ -1,72 +1,109 @@
 'use client';
 
-import { usePlayerStore } from '@/store/playerStore';
-import type { ITrack } from '@/types';
+import { useEffect, useState } from 'react';
+import { spotifyApi } from '@/services/api';
+import { AlbumCard } from '@/components/ui/AlbumCard';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useAuthStore } from '@/store/authStore';
+import type {
+  SpotifyNewReleasesResponse,
+  SpotifyFeaturedPlaylistsResponse,
+} from '@/types/spotify';
 
-// Free audio sample for local testing
-const DEMO_TRACK: ITrack = {
-  id: 'demo-1',
-  name: 'Demo Track',
-  artists: [{ id: 'artist-1', name: 'Demo Artist' }],
-  album: {
-    id: 'album-1',
-    name: 'Demo Album',
-    images: [{ url: 'https://i.scdn.co/image/ab67616d0000b273' }],
-  },
-  durationMs: 30000,
-  popularity: 80,
-  previewUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-  externalUrls: { spotify: '' },
-};
+export default function HomePage() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated());
+  const user = useAuthStore((s) => s.user);
 
-export default function Page() {
-  const playTrack = usePlayerStore((s) => s.playTrack);
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
-  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const [newReleases, setNewReleases] = useState<SpotifyNewReleasesResponse | null>(null);
+  const [featured, setFeatured] = useState<SpotifyFeaturedPlaylistsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    setLoading(true);
+    Promise.all([
+      spotifyApi.getNewReleases(8),
+      spotifyApi.getFeaturedPlaylists(8),
+    ])
+      .then(([nr, fp]) => {
+        setNewReleases(nr.data as SpotifyNewReleasesResponse);
+        setFeatured(fp.data as SpotifyFeaturedPlaylistsResponse);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [isAuthenticated]);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-full gap-6 p-8">
+        <h1 className="text-4xl font-bold text-white">Spotify Clone</h1>
+        <p className="text-[#a7a7a7]">Log in to start listening.</p>
+        <a
+          href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/spotify`}
+          className="bg-[#1DB954] text-black font-semibold py-3 px-8 rounded-full hover:bg-[#1ed760] transition-colors"
+        >
+          Log in with Spotify
+        </a>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex min-h-[calc(100vh-90px)] flex-col items-center justify-center p-8">
-      <div className="text-center max-w-md">
-        <h1 className="text-5xl font-bold mb-2 text-white">Spotify Clone</h1>
-        <p className="text-[#a7a7a7] mb-10 text-lg">
-          Full-stack music player — Phase 5
-        </p>
+    <div className="p-6 space-y-8">
+      {/* Greeting */}
+      <h1 className="text-2xl font-bold text-white">
+        {user ? `Good to see you, ${user.displayName}` : 'Welcome back'}
+      </h1>
 
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828]">
-          <h2 className="text-white font-semibold mb-4">Player Demo</h2>
-
-          {currentTrack ? (
-            <div className="mb-4 text-sm text-[#a7a7a7]">
-              <p>
-                Now{' '}
-                <span
-                  className={isPlaying ? 'text-[#1DB954]' : 'text-white'}
-                >
-                  {isPlaying ? 'playing' : 'paused'}
-                </span>
-                :
-              </p>
-              <p className="text-white font-medium">{currentTrack.name}</p>
-              <p>{currentTrack.artists.map((a) => a.name).join(', ')}</p>
-            </div>
-          ) : (
-            <p className="text-[#a7a7a7] text-sm mb-4">No track loaded</p>
-          )}
-
-          <button
-            onClick={() => playTrack(DEMO_TRACK)}
-            className="bg-[#1DB954] text-black font-semibold py-3 px-8 rounded-full hover:bg-[#1ed760] transition-colors text-sm"
-          >
-            Load Demo Track
-          </button>
-
-          <p className="text-[#535353] text-xs mt-4">
-            Use the player bar below to control playback.
-            <br />
-            Connect Spotify OAuth to play real tracks.
-          </p>
+      {/* Featured Playlists */}
+      <section>
+        <h2 className="text-xl font-bold text-white mb-4">Featured Playlists</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          {loading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex flex-col gap-3 p-4 bg-[#181818] rounded-lg">
+                  <Skeleton className="w-full aspect-square" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              ))
+            : featured?.playlists.items.map((p) => (
+                <AlbumCard
+                  key={p.id}
+                  id={p.id}
+                  name={p.name}
+                  subtitle={p.description ?? `By ${p.owner.display_name}`}
+                  imageUrl={p.images[0]?.url}
+                  href={`https://open.spotify.com/playlist/${p.id}`}
+                />
+              ))}
         </div>
-      </div>
+      </section>
+
+      {/* New Releases */}
+      <section>
+        <h2 className="text-xl font-bold text-white mb-4">New Releases</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          {loading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex flex-col gap-3 p-4 bg-[#181818] rounded-lg">
+                  <Skeleton className="w-full aspect-square" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              ))
+            : newReleases?.albums.items.map((album) => (
+                <AlbumCard
+                  key={album.id}
+                  id={album.id}
+                  name={album.name}
+                  subtitle={album.artists.map((a) => a.name).join(', ')}
+                  imageUrl={album.images[0]?.url}
+                  href={`/albums/${album.id}`}
+                />
+              ))}
+        </div>
+      </section>
     </div>
   );
 }

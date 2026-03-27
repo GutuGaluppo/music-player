@@ -90,6 +90,9 @@ export const spotifyApi = {
   search: (q: string, type = 'track,artist,album', limit = 20, offset = 0) =>
     api.get('/spotify/search', { params: { q, type, limit, offset } }),
 
+  getTracksBatch: (ids: string[]) =>
+    api.get('/spotify/tracks/batch', { params: { ids: ids.join(',') } }),
+
   getTrack: (id: string) => api.get(`/spotify/tracks/${id}`),
 
   getArtist: (id: string) => api.get(`/spotify/artists/${id}`),
