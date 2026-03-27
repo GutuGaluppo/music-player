@@ -4,6 +4,8 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { CacheModule } from './cache/cache.module';
 import { SpotifyModule } from './spotify/spotify.module';
+import { LikesModule } from './likes/likes.module';
+import { PlaylistsModule } from './playlists/playlists.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -18,6 +20,8 @@ import { AppService } from './app.service';
     CacheModule,
     AuthModule,
     SpotifyModule,
+    LikesModule,
+    PlaylistsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

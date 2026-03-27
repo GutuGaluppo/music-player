@@ -123,3 +123,27 @@ export const spotifyApi = {
       params: { seedTracks, seedArtists, limit },
     }),
 };
+
+export const likesApi = {
+  getLikedTrackIds: () => api.get<string[]>('/likes'),
+  isLiked: (trackId: string) =>
+    api.get<{ liked: boolean }>(`/likes/${trackId}`),
+  like: (trackId: string) => api.post(`/likes/${trackId}`),
+  unlike: (trackId: string) => api.delete(`/likes/${trackId}`),
+};
+
+export const playlistsApi = {
+  getPlaylists: () => api.get('/playlists'),
+  getPlaylist: (id: string) => api.get(`/playlists/${id}`),
+  create: (name: string, description?: string, isPublic = false) =>
+    api.post('/playlists', { name, description, isPublic }),
+  update: (
+    id: string,
+    data: { name?: string; description?: string; isPublic?: boolean },
+  ) => api.put(`/playlists/${id}`, data),
+  delete: (id: string) => api.delete(`/playlists/${id}`),
+  addTrack: (playlistId: string, trackId: string) =>
+    api.post(`/playlists/${playlistId}/tracks/${trackId}`),
+  removeTrack: (playlistId: string, trackId: string) =>
+    api.delete(`/playlists/${playlistId}/tracks/${trackId}`),
+};

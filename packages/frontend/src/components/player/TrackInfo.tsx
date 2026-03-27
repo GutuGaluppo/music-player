@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { usePlayerStore } from '@/store/playerStore';
+import { LikeButton } from './LikeButton';
 
 export function TrackInfo() {
   const currentTrack = usePlayerStore((s) => s.currentTrack);
@@ -26,12 +27,13 @@ export function TrackInfo() {
       ) : (
         <div className="w-14 h-14 bg-[#282828] rounded shrink-0" />
       )}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm text-white truncate font-medium">
           {currentTrack.name}
         </p>
         <p className="text-xs text-[#a7a7a7] truncate">{artistNames}</p>
       </div>
+      <LikeButton trackId={currentTrack.id} />
     </div>
   );
 }
