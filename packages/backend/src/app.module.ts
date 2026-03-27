@@ -9,7 +9,11 @@ import { AppService } from './app.service';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // Look for .env in the package dir first, then fall back to monorepo root
+      envFilePath: ['.env', '../../.env'],
+    }),
     DatabaseModule,
     CacheModule,
     AuthModule,
